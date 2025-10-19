@@ -5,7 +5,11 @@
          racket/set
          memoize
          json
-         "file.rkt")
+         "file.rkt"
+         (for-syntax racket/base
+                     syntax/parse
+                     racket/path
+                     racket/port))
 
 (define cldr-main/c         (-> string? jsexpr?))
 (define cldr-supplemental/c (-> jsexpr?))
@@ -102,4 +106,19 @@
   (list->set (all-locales)))
 
 (define PKG "cldr-core")
-(define-runtime-path ZIP-PATH "data/cldr-core.zip")
+
+(define-syntax (define-preloaded-path stx)
+  (syntax-parse stx
+    ((_ id path)
+     #:do ((define full-path
+             (normalize-path
+              (build-path
+               (path-only
+                (normalize-path
+                 (syntax-source stx)))
+               (syntax->datum #'path)))))
+     #:with data (datum->syntax stx (with-input-from-file full-path port->bytes))
+     #'(define id data))))
+
+(define-preloaded-path ZIP-PATH "data/cldr-core.zip")
+
