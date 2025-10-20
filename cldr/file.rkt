@@ -54,7 +54,7 @@
         [(integer? k) (string->symbol (number->string k))]))
 
 (define (load-json zip-path data-path)
-  (call-with-input-file* zip-path
+  (call-with-input-bytes zip-path
     (λ (in)
       (define zip-path (path->zip-path data-path))
       (define dir (read-zip-directory in))
